@@ -2,12 +2,12 @@
   "name": "GitTrack",
   "short_name": "GitTrack",
   "start_url": ".",
+  "scope": ".",
   "display": "standalone",
   "background_color": "#111111",
   "theme_color": "#111111",
   "icons": [
-    { "src": "https://placehold.co/512x512/111111/2ecc71/png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "https://placehold.co/192x192/111111/2ecc71/png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "ikon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "https://wsrv.nl/?url=sigittwardoyo2-create.github.io/GitTrack-/IMG-20261221-WA0806.jpg&w=512&h=512&fit=cover&output=png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "https://wsrv.nl/?url=sigittwardoyo2-create.github.io/GitTrack-/IMG-20261221-WA0806.jpg&w=192&h=192&fit=cover&output=png", "sizes": "192x192", "type": "image/png", "purpose": "any" }
   ]
 }
