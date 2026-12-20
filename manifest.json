@@ -1,13 +1,22 @@
 {
   "name": "GitTrack",
   "short_name": "GitTrack",
-  "start_url": ".",
-  "scope": ".",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#111111",
-  "theme_color": "#111111",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
   "icons": [
-    { "src": "https://wsrv.nl/?url=sigittwardoyo2-create.github.io/GitTrack-/IMG-20261221-WA0806.jpg&w=512&h=512&fit=cover&output=png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "https://wsrv.nl/?url=sigittwardoyo2-create.github.io/GitTrack-/IMG-20261221-WA0806.jpg&w=192&h=192&fit=cover&output=png", "sizes": "192x192", "type": "image/png", "purpose": "any" }
+    {
+      "src": "IMG-20261221-WA0028.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "IMG-20261221-WA0028.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
   ]
 }
