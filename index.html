@@ -34,7 +34,7 @@ const SERVICE='12345678-1234-1234-1234-1234567890ab';
 const CHAR   ='12345678-1234-1234-1234-1234567890ac';
 let alat=null, langkah=[], posisi=null, idx=0;
 const map=L.map('map',{rotate:true,compassBearing:true,rotateControl:false}).setView([-7.25,112.75],13);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);titikSaya.remove();titikSaya=L.marker([0,0],{icon:L.divIcon({className:'',html:'<div style="font-size:36px;color:#2ecc71;text-shadow:0 0 4px #fff">▲</div>',iconSize:[36,36],iconAnchor:[18,18]})}).addTo(map);
 let garis=null, titikSaya=L.circleMarker([0,0],{radius:8,color:'#2ecc71'}).addTo(map);
 navigator.geolocation.watchPosition(p=>{
   posisi=[p.coords.latitude,p.coords.longitude];
