@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#111111"/>
-  <path d="M256 70 L400 330 L256 255 L112 330 Z" fill="#2ecc71"/>
-</svg>
+{
+  "name": "GitTrack",
+  "short_name": "GitTrack",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    { "src": "ikon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "IMG-20261221-WA0806.jpg", "sizes": "1600x1600", "type": "image/jpeg", "purpose": "any" }
+  ]
+}
