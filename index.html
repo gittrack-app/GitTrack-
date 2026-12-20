@@ -134,7 +134,7 @@ async function rute(tujuan){
   langkah=rt.legs[0].steps; idx=0;
   if(garis) map.removeLayer(garis);
   garis=L.geoJSON(rt.geometry,{style:{color:'#2980ff',weight:6}}).addTo(map);
-  perbarui();
+ map.fitBounds(garis.getBounds(),{padding:[30,30]}); perbarui();
 }
 
 const PANAH={left:'←',right:'→',straight:'↑',
