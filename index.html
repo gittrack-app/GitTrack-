@@ -8,23 +8,27 @@
 <style>
 body{margin:0;font-family:sans-serif;background:#111;color:#fff}
 #map{height:52vh}
-.bar{padding:12px;display:flex;gap:8px}
+.bar{padding:12px 12px 0;display:flex;gap:8px}
 input{flex:1;padding:12px;border-radius:10px;border:0;font-size:16px;min-width:0}
 button{padding:12px 14px;border:0;border-radius:10px;background:#2ecc71;color:#fff;font-weight:bold}
 #bt{background:#333}
+#saran{margin:6px 12px 0;background:#fff;color:#111;border-radius:10px;overflow:hidden}
+#saran div{padding:12px;border-bottom:1px solid #eee;font-size:15px}
+#saran div:active{background:#d9f7e6}
 #info{padding:16px;text-align:center}
 #panah{font-size:84px;line-height:1}
 #jarak{font-size:34px;font-weight:bold}
 #jalan{color:#aaa}
 #cone{font-size:40px;line-height:40px;text-align:center;color:#2ecc71;text-shadow:0 0 5px #fff,0 0 5px #fff}
-#arah{position:fixed;right:10px;top:calc(52vh + 54px);z-index:1000;width:52px;height:52px;border-radius:50%;background:#fff;font-size:24px;box-shadow:0 2px 8px #0006}
+#arah{position:fixed;right:10px;top:calc(52vh + 110px);z-index:1000;width:52px;height:52px;border-radius:50%;background:#fff;font-size:24px;box-shadow:0 2px 8px #0006}
 </style></head><body>
 <div class="bar">
-  <input id="tujuan" placeholder="Mau ke mana sengg?">
+  <input id="tujuan" placeholder="Mau ke mana sengg?" autocomplete="off">
   <button onclick="cari()">Rute</button>
   <button id="bt" onclick="sambung()">BT</button>
 </div>
-<div id="map"></div>
+<div id="saran"></div>
+<div id="map" style="margin-top:12px"></div>
 <button id="arah" onclick="toggleArah()">🧭</button>
 <div id="info">
   <div id="panah">↑</div>
@@ -84,10 +88,35 @@ async function sambung(){
   }catch(e){alert('BT gagal: '+e.message);}
 }
 
+const kotak=document.getElementById('tujuan');
+const saran=document.getElementById('saran');
+let timer=null;
+kotak.addEventListener('input',()=>{
+  clearTimeout(timer);
+  const q=kotak.value.trim();
+  if(q.length<3){saran.innerHTML='';return;}
+  timer=setTimeout(async()=>{
+    const url='https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=id&q='+encodeURIComponent(q);
+    const j=await (await fetch(url)).json();
+    saran.innerHTML='';
+    j.forEach(t=>{
+      const d=document.createElement('div');
+      d.textContent='📍 '+t.display_name;
+      d.onclick=()=>{
+        kotak.value=t.display_name.split(',')[0];
+        saran.innerHTML='';
+        rute([+t.lat,+t.lon]);
+      };
+      saran.appendChild(d);
+    });
+  },400);
+});
+
 async function cari(){
-  const q=document.getElementById('tujuan').value;
+  const q=kotak.value.trim();
   if(!q)return;
-  const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));
+  saran.innerHTML='';
+  const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=id&q='+encodeURIComponent(q));
   const j=await r.json();
   if(!j.length) return alert('Ga ketemu sengg');
   rute([+j[0].lat,+j[0].lon]);
