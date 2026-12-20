@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitTrack</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#111111">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+body{margin:0;font-family:sans-serif;background:#111;color:#fff}
+#map{height:52vh}
+.bar{padding:12px;display:flex;gap:8px}
+input{flex:1;padding:12px;border-radius:10px;border:0;font-size:16px}
+button{padding:12px 16px;border:0;border-radius:10px;background:#2ecc71;color:#fff;font-weight:bold}
+#bt{background:#333}
+#info{padding:16px;text-align:center}
+#panah{font-size:84px;line-height:1}
+#jarak{font-size:34px;font-weight:bold}
+#jalan{color:#aaa}
+</style></head><body>
+<div class="bar">
+  <input id="tujuan" placeholder="Mau ke mana sengg?">
+  <button onclick="cari()">Rute</button>
+  <button id="bt" onclick="sambung()">BT</button>
+</div>
+<div id="map"></div>
+<div id="info">
+  <div id="panah">↑</div>
+  <div id="jarak">-- m</div>
+  <div id="jalan">Cari tujuan dulu ya</div>
+</div>
+<script>
+const SERVICE='12345678-1234-1234-1234-1234567890ab';
+const CHAR   ='12345678-1234-1234-1234-1234567890ac';
+let alat=null, langkah=[], posisi=null, idx=0;
+const map=L.map('map').setView([-7.25,112.75],13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+let garis=null, titikSaya=L.circleMarker([0,0],{radius:8,color:'#2ecc71'}).addTo(map);
+navigator.geolocation.watchPosition(p=>{
+  posisi=[p.coords.latitude,p.coords.longitude];
+  titikSaya.setLatLng(posisi);
+  if(langkah.length) perbarui();
+},e=>{}, {enableHighAccuracy:true});
+async function sambung(){
+  const dev=await navigator.bluetooth.requestDevice({
+    filters:[{name:'GitTrack X1'}], optionalServices:[SERVICE]});
+  const srv=await (await dev.gatt.connect()).getPrimaryService(SERVICE);
+  alat=await srv.getCharacteristic(CHAR);
+  document.getElementById('bt').textContent='BT ✓';
+  document.getElementById('bt').style.background='#2ecc71';
+}
+async function cari(){
+  const q=document.getElementById('tujuan').value;
+  const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));
+  const j=await r.json();
+  if(!j.length) return alert('Ga ketemu sengg');
+  rute([+j[0].lat,+j[0].lon]);
+}
+async function rute(tujuan){
+  if(!posisi) return alert('GPS belum dapet sengg');
+  const url='https://router.project-osrm.org/route/v1/driving/'+
+    posisi[1]+','+posisi[0]+';'+tujuan[1]+','+tujuan[0]+
+    '?steps=true&geometries=geojson&overview=full';
+  const j=await (await fetch(url)).json();
+  const rt=j.routes[0];
+  langkah=rt.legs[0].steps; idx=0;
+  if(garis) map.removeLayer(garis);
+  garis=L.geoJSON(rt.geometry).addTo(map);
+  map.fitBounds(garis.getBounds());
+  perbarui();
+}
+const PANAH={left:'←',right:'→',straight:'↑',
+  'slight left':'↖','slight right':'↗',
+  'sharp left':'↙','sharp right':'↘',uturn:'↩'};
+function jarakM(a,b){
+  const R=6371000, dLa=(b[0]-a[0])*Math.PI/180,
+        dLo=(b[1]-a[1])*Math.PI/180;
+  const h=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*
+          Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function perbarui(){
+  while(idx<langkah.length-1){
+    const m=langkah[idx+1].maneuver.location;
+    if(jarakM(posisi,[m[1],m[0]])>25) break;
+    idx++;
+  }
+  const s=langkah[Math.min(idx+1,langkah.length-1)];
+  const m=s.maneuver.location;
+  const d=Math.round(jarakM(posisi,[m[1],m[0]]));
+  const arah=s.maneuver.modifier||'straight';
+  document.getElementById('panah').textContent=PANAH[arah]||'↑';
+  document.getElementById('jarak').textContent=
+    d>=1000?(d/1000).toFixed(1)+' km':d+' m';
+  document.getElementById('jalan').textContent=
+    (s.name?('ke '+s.name):'Lurus terus');
+  kirim(arah,d);
+}
+let terakhir='';
+async function kirim(arah,d){
+  if(!alat) return;
+  const kode={left:'KIRI',right:'KANAN',straight:'LURUS',
+    'slight left':'KIRI','slight right':'KANAN',
+    'sharp left':'KIRI','sharp right':'KANAN',uturn:'PUTAR'}[arah]||'LURUS';
+  const pesan=kode+','+d;
+  if(pesan===terakhir) return;
+  terakhir=pesan;
+  try{ await alat.writeValue(new TextEncoder().encode(pesan)); }catch(e){}
+}
+if('serviceWorker' in navigator)
+  navigator.serviceWorker.register('sw.js');
+</script></body></html>
