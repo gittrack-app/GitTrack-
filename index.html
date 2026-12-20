@@ -1,63 +1,67 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
+<html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GitTrack</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>
-html,body{margin:0;height:100%;font-family:sans-serif}
-#map{height:100%}
-#bar{position:fixed;top:10px;left:10px;right:10px;z-index:1000;display:flex;gap:6px}
-#bar input{flex:1;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:16px}
-#bar button{padding:12px;border:0;border-radius:10px;background:#2ecc71;color:#fff;font-weight:bold}
-#hapus{background:#e74c3c!important}
-#arah{position:fixed;right:10px;bottom:90px;z-index:1000;width:56px;height:56px;border-radius:50%;border:0;background:#fff;font-size:26px;box-shadow:0 2px 8px #0006}
-#info{position:fixed;left:10px;bottom:20px;z-index:1000;background:#fff;padding:8px 12px;border-radius:10px;box-shadow:0 2px 8px #0006}
-#cone{font-size:40px;line-height:40px;text-align:center;color:#2ecc71;text-shadow:0 0 5px #fff,0 0 5px #fff}
-</style>
-</head>
-<body>
-<div id="bar">
-<input id="tujuan" placeholder="Cari tujuan, atau ketuk peta">
-<button onclick="cari()">Rute</button>
-<button id="hapus" onclick="hapus()">Hapus</button>
-</div>
-<button id="arah" onclick="toggleArah()">🧭</button>
-<div id="info">Mencari GPS...</div>
-<div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js"></script>
+<style>
+body{margin:0;font-family:sans-serif;background:#111;color:#fff}
+#map{height:52vh}
+.bar{padding:12px;display:flex;gap:8px}
+input{flex:1;padding:12px;border-radius:10px;border:0;font-size:16px;min-width:0}
+button{padding:12px 14px;border:0;border-radius:10px;background:#2ecc71;color:#fff;font-weight:bold}
+#bt{background:#333}
+#info{padding:16px;text-align:center}
+#panah{font-size:84px;line-height:1}
+#jarak{font-size:34px;font-weight:bold}
+#jalan{color:#aaa}
+#cone{font-size:40px;line-height:40px;text-align:center;color:#2ecc71;text-shadow:0 0 5px #fff,0 0 5px #fff}
+#arah{position:fixed;right:10px;top:calc(52vh + 54px);z-index:1000;width:52px;height:52px;border-radius:50%;background:#fff;font-size:24px;box-shadow:0 2px 8px #0006}
+</style></head><body>
+<div class="bar">
+  <input id="tujuan" placeholder="Mau ke mana sengg?">
+  <button onclick="cari()">Rute</button>
+  <button id="bt" onclick="sambung()">BT</button>
+</div>
+<div id="map"></div>
+<button id="arah" onclick="toggleArah()">🧭</button>
+<div id="info">
+  <div id="panah">↑</div>
+  <div id="jarak">-- m</div>
+  <div id="jalan">Cari tujuan dulu ya</div>
+</div>
 <script>
+const SERVICE='12345678-1234-1234-1234-1234567890ab';
+const CHAR   ='12345678-1234-1234-1234-1234567890ac';
+let alat=null, langkah=[], posisi=null, idx=0;
+let heading=0, ikutArah=true, pertama=true;
+
 const map=L.map('map',{rotate:true,rotateControl:false,touchRotate:true}).setView([-7.25,112.75],13);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
-let saya=null,pos=null,tujuanPos=null,garis=null,penandaTujuan=null;
-let heading=0,ikutArah=true,pertama=true;
-const info=document.getElementById('info');
-function buatSaya(){
-  saya=L.marker(pos,{icon:L.divIcon({className:'',html:'<div id="cone">▲</div>',iconSize:[40,40],iconAnchor:[20,20]})}).addTo(map);
-}
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+let garis=null, saya=null;
+
 navigator.geolocation.watchPosition(p=>{
-  pos=[p.coords.latitude,p.coords.longitude];
-  if(!saya)buatSaya(); else saya.setLatLng(pos);
-  if(pertama){map.setView(pos,17);pertama=false;}
-  info.textContent='GPS dapat, akurasi '+Math.round(p.coords.accuracy)+' m';
-},e=>{info.textContent='GPS gagal: '+e.message;},
+  posisi=[p.coords.latitude,p.coords.longitude];
+  if(!saya){
+    saya=L.marker(posisi,{icon:L.divIcon({className:'',html:'<div id="cone">▲</div>',iconSize:[40,40],iconAnchor:[20,20]})}).addTo(map);
+  }else saya.setLatLng(posisi);
+  if(pertama){map.setView(posisi,17);pertama=false;}
+  if(langkah.length) perbarui();
+},e=>{document.getElementById('jalan').textContent='GPS gagal: '+e.message;},
 {enableHighAccuracy:true,maximumAge:1000,timeout:20000});
+
 function putar(){
   const c=document.getElementById('cone');
   if(ikutArah){map.setBearing(heading);if(c)c.style.transform='rotate(0deg)';}
   else{map.setBearing(0);if(c)c.style.transform='rotate('+heading+'deg)';}
 }
-function dengarKompas(){
-  window.addEventListener('deviceorientationabsolute',e=>{
-    if(e.alpha!=null){heading=(360-e.alpha)%360;putar();}
-  },true);
-  window.addEventListener('deviceorientation',e=>{
-    if(e.webkitCompassHeading!=null){heading=e.webkitCompassHeading;putar();}
-  },true);
-}
-dengarKompas();
+window.addEventListener('deviceorientationabsolute',e=>{
+  if(e.alpha!=null){heading=(360-e.alpha)%360;putar();}
+},true);
+window.addEventListener('deviceorientation',e=>{
+  if(e.webkitCompassHeading!=null){heading=e.webkitCompassHeading;putar();}
+},true);
 async function toggleArah(){
   if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
     try{await DeviceOrientationEvent.requestPermission();}catch(e){}
@@ -65,38 +69,84 @@ async function toggleArah(){
   ikutArah=!ikutArah;
   document.getElementById('arah').textContent=ikutArah?'🧭':'⬆️';
   putar();
-  if(pos)map.setView(pos,17);
+  if(posisi)map.setView(posisi,17);
 }
-map.on('click',e=>{tujuanPos=[e.latlng.lat,e.latlng.lng];rute();});
+
+async function sambung(){
+  try{
+    const dev=await navigator.bluetooth.requestDevice({
+      filters:[{name:'GitTrack X1'}], optionalServices:[SERVICE]});
+    const srv=await (await dev.gatt.connect()).getPrimaryService(SERVICE);
+    alat=await srv.getCharacteristic(CHAR);
+    document.getElementById('bt').textContent='BT ✓';
+    document.getElementById('bt').style.background='#2ecc71';
+    terakhir='';
+  }catch(e){alert('BT gagal: '+e.message);}
+}
+
 async function cari(){
-  const q=document.getElementById('tujuan').value.trim();
+  const q=document.getElementById('tujuan').value;
   if(!q)return;
-  info.textContent='Mencari tujuan...';
   const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));
-  const d=await r.json();
-  if(!d.length){info.textContent='Tujuan tidak ketemu';return;}
-  tujuanPos=[+d[0].lat,+d[0].lon];
-  rute();
+  const j=await r.json();
+  if(!j.length) return alert('Ga ketemu sengg');
+  rute([+j[0].lat,+j[0].lon]);
 }
-async function rute(){
-  if(!pos){alert('GPS belum dapat, tunggu sebentar ya');return;}
-  if(!tujuanPos)return;
-  if(penandaTujuan)penandaTujuan.remove();
-  penandaTujuan=L.marker(tujuanPos).addTo(map);
-  info.textContent='Menghitung rute...';
-  const url='https://router.project-osrm.org/route/v1/driving/'+pos[1]+','+pos[0]+';'+tujuanPos[1]+','+tujuanPos[0]+'?overview=full&geometries=geojson';
-  const r=await fetch(url);
-  const d=await r.json();
-  if(!d.routes||!d.routes.length){info.textContent='Rute tidak ketemu';return;}
-  if(garis)garis.remove();
-  garis=L.geoJSON(d.routes[0].geometry,{style:{color:'#2980ff',weight:6}}).addTo(map);
-  info.textContent=(d.routes[0].distance/1000).toFixed(1)+' km, '+Math.round(d.routes[0].duration/60)+' menit';
+map.on('click',e=>rute([e.latlng.lat,e.latlng.lng]));
+
+async function rute(tujuan){
+  if(!posisi) return alert('GPS belum dapet sengg');
+  const url='https://router.project-osrm.org/route/v1/driving/'+
+    posisi[1]+','+posisi[0]+';'+tujuan[1]+','+tujuan[0]+
+    '?steps=true&geometries=geojson&overview=full';
+  const j=await (await fetch(url)).json();
+  if(!j.routes||!j.routes.length) return alert('Rute ga ketemu sengg');
+  const rt=j.routes[0];
+  langkah=rt.legs[0].steps; idx=0;
+  if(garis) map.removeLayer(garis);
+  garis=L.geoJSON(rt.geometry,{style:{color:'#2980ff',weight:6}}).addTo(map);
+  perbarui();
 }
-function hapus(){
-  if(garis)garis.remove();garis=null;
-  if(penandaTujuan)penandaTujuan.remove();penandaTujuan=null;
-  tujuanPos=null;document.getElementById('tujuan').value='';
+
+const PANAH={left:'←',right:'→',straight:'↑',
+  'slight left':'↖','slight right':'↗',
+  'sharp left':'↙','sharp right':'↘',uturn:'↩'};
+
+function jarakM(a,b){
+  const R=6371000, dLa=(b[0]-a[0])*Math.PI/180,
+        dLo=(b[1]-a[1])*Math.PI/180;
+  const h=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*
+          Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
 }
-</script>
-</body>
-</html>
+
+function perbarui(){
+  while(idx<langkah.length-1){
+    const m=langkah[idx+1].maneuver.location;
+    if(jarakM(posisi,[m[1],m[0]])>25) break;
+    idx++;
+  }
+  const s=langkah[Math.min(idx+1,langkah.length-1)];
+  const m=s.maneuver.location;
+  const d=Math.round(jarakM(posisi,[m[1],m[0]]));
+  const arah=s.maneuver.modifier||'straight';
+  document.getElementById('panah').textContent=PANAH[arah]||'↑';
+  document.getElementById('jarak').textContent=
+    d>=1000?(d/1000).toFixed(1)+' km':d+' m';
+  document.getElementById('jalan').textContent=
+    (s.name?('ke '+s.name):'Lurus terus');
+  kirim(arah,d);
+}
+
+let terakhir='';
+async function kirim(arah,d){
+  if(!alat) return;
+  const kode={left:'KIRI',right:'KANAN',straight:'LURUS',
+    'slight left':'KIRI','slight right':'KANAN',
+    'sharp left':'KIRI','sharp right':'KANAN',uturn:'PUTAR'}[arah]||'LURUS';
+  const pesan=kode+','+d;
+  if(pesan===terakhir) return;
+  terakhir=pesan;
+  try{ await alat.writeValue(new TextEncoder().encode(pesan)); }catch(e){}
+}
+</script></body></html>
