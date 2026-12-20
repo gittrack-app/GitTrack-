@@ -1,12 +1,5 @@
-{
-  "name": "GitTrack",
-  "short_name": "GitTrack",
-  "start_url": ".",
-  "display": "standalone",
-  "background_color": "#111111",
-  "theme_color": "#111111",
-  "icons": [
-    { "src": "ikon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "IMG-20261221-WA0806.jpg", "sizes": "1600x1600", "type": "image/jpeg", "purpose": "any" }
-  ]
-}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#111111"/>
+  <polyline points="96,368 208,256 288,320 416,144" fill="none" stroke="#2ecc71" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="320,144 416,144 416,240" fill="none" stroke="#2ecc71" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
