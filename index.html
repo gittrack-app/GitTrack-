@@ -78,8 +78,7 @@ async function toggleArah(){
 
 async function sambung(){
   try{
-    const dev=await navigator.bluetooth.requestDevice({
-      filters:[{name:'GitTrack X1'}], optionalServices:[SERVICE]});
+    const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE]});
     const srv=await (await dev.gatt.connect()).getPrimaryService(SERVICE);
     alat=await srv.getCharacteristic(CHAR);
     document.getElementById('bt').textContent='BT ✓';
