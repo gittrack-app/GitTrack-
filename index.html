@@ -163,16 +163,16 @@ function perbarui(){
     d>=1000?(d/1000).toFixed(1)+' km':d+' m';let sisa=0;for(let i=idx;i<langkah.length;i++)sisa+=langkah[i].duration||0;let mnt=Math.round(sisa/60);document.getElementById('eta').textContent=mnt>=60?Math.floor(mnt/60)+' jam '+(mnt%60)+' mnt lagi':mnt+' mnt lagi';
   document.getElementById('jalan').textContent=
     (s.name?('ke '+s.name):'Lurus terus');
-  kirim(arah,d);
+  kirim(arah,d,s.name,mnt);
 }
 
 let terakhir='';
-async function kirim(arah,d){
+async function kirim(arah,d,jalan,mnt){
   if(!alat) return;
   const kode={left:'KIRI',right:'KANAN',straight:'LURUS',
     'slight left':'KIRI','slight right':'KANAN',
     'sharp left':'KIRI','sharp right':'KANAN',uturn:'PUTAR'}[arah]||'LURUS';
-  const pesan=kode+','+d;
+  const pesan=({KIRI:'LEFT',KANAN:'RIGHT',PUTAR:'UTURN',LURUS:'STRAIGHT'}[kode])+'|'+(d>=1000?(d/1000).toFixed(1)+' km':d+' m')+'|'+(jalan||'Lurus terus')+'|'+mnt+' mnt';
   if(pesan===terakhir) return;
   terakhir=pesan;
   try{ await alat.writeValue(new TextEncoder().encode(pesan)); }catch(e){}
