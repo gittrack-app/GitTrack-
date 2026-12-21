@@ -32,7 +32,7 @@ button{padding:12px 14px;border:0;border-radius:10px;background:#2ecc71;color:#f
 <button id="arah" onclick="toggleArah()">🧭</button><button onclick="if(posisi)map.setView(posisi,17)" style="position:fixed;left:10px;top:calc(52vh + 110px);z-index:1000;border-radius:24px">▶ Mulai</button>
 <div id="info">
   <div id="panah">↑</div>
-  <div id="jarak">-- m</div>
+  <div id="jarak">-- m</div><div id="eta">--</div>
   <div id="jalan">Cari tujuan dulu ya</div>
 </div>
 <script>
@@ -160,7 +160,7 @@ function perbarui(){
   const arah=s.maneuver.modifier||'straight';
   document.getElementById('panah').textContent=PANAH[arah]||'↑';
   document.getElementById('jarak').textContent=
-    d>=1000?(d/1000).toFixed(1)+' km':d+' m';
+    d>=1000?(d/1000).toFixed(1)+' km':d+' m';let sisa=0;for(let i=idx;i<langkah.length;i++)sisa+=langkah[i].duration||0;let mnt=Math.round(sisa/60);document.getElementById('eta').textContent=mnt>=60?Math.floor(mnt/60)+' jam '+(mnt%60)+' mnt lagi':mnt+' mnt lagi';
   document.getElementById('jalan').textContent=
     (s.name?('ke '+s.name):'Lurus terus');
   kirim(arah,d);
