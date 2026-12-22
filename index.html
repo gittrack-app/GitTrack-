@@ -164,7 +164,7 @@ if(!window.cekJalan||Date.now()-window.cekJalan>8000){window.cekJalan=Date.now()
   }
   const s=langkah[Math.min(idx+1,langkah.length-1)];
   const m=s.maneuver.location;
-  const d=Math.round(jarakM(posisi,[m[1],m[0]]));
+  d=Math.round(jarakM(posisi,[m[1],m[0]]));
   const arah=s.maneuver.modifier||'straight';
   document.getElementById('panah').textContent=PANAH[arah]||'↑';
   document.getElementById('jarak').textContent=
