@@ -154,6 +154,8 @@ function jarakM(a,b){
 function perbarui(){
   
   if(window.jalur&&window.tujuanAkhir){let dekat=window.jalur.reduce((m,p)=>Math.min(m,jarakM(posisi,p)),1e9);if(dekat>40){if(++window.nyasar>=3){window.nyasar=0;rute(window.tujuanAkhir);return;}}else window.nyasar=0;}
+  if(!window.elJalan){window.elJalan=document.createElement('div');window.elJalan.style.cssText='position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;padding:6px 14px;border-radius:20px;z-index:9999;font-weight:bold;white-space:nowrap';document.body.appendChild(window.elJalan);}
+if(!window.cekJalan||Date.now()-window.cekJalan>8000){window.cekJalan=Date.now();fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+posisi[0]+'&lon='+posisi[1]).then(r=>r.json()).then(d=>{window.elJalan.textContent=(d.address&&(d.address.road||d.address.pedestrian||d.address.neighbourhood))||'';}).catch(()=>{});}
   while(idx<langkah.length-1){
     const m=langkah[idx+1].maneuver.location;
     if(jarakM(posisi,[m[1],m[0]])>25) break;
