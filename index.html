@@ -167,7 +167,7 @@ if(window.cekJalan==null||Date.now()-window.cekJalan>8000){window.cekJalan=Date.
   const arah=s.maneuver.modifier||'straight';
   document.getElementById('panah').textContent=PANAH[arah]||'↑';
   document.getElementById('jarak').textContent=
-    d>=1000?(d/1000).toFixed(1)+' km':d+' m';let sisa=0;for(let i=idx;i<langkah.length;i++)sisa+=langkah[i].duration||0;let mnt=Math.round(sisa/60);document.getElementById('eta').textContent=mnt>=60?Math.floor(mnt/60)+' jam '+(mnt%60)+' mnt lagi':mnt+' mnt lagi';
+    d>=1000?(d/1000).toFixed(1)+' km':d+' m';let sisa=0;for(let i=idx;i<langkah.length;i++)sisa+=langkah[i].duration||0;let mnt=Math.round(sisa/60*1.8);document.getElementById('eta').textContent=mnt>=60?Math.floor(mnt/60)+' jam '+(mnt%60)+' mnt lagi':mnt+' mnt lagi';
   document.getElementById('jalan').textContent=
     (s.name?('ke '+s.name):'Lurus terus');
   kirim(arah,d,s.name,mnt);
