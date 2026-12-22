@@ -42,7 +42,7 @@ let alat=null, langkah=[], posisi=null, idx=0;
 let heading=0, ikutArah=true, pertama=true;
 
 const map=L.map('map',{rotate:true,zoomAnimation:false,rotateControl:false,touchRotate:true}).setView([-7.25,112.75],13);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19}).addTo(map);
 let garis=null, saya=null;
 
 navigator.geolocation.watchPosition(p=>{
