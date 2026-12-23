@@ -79,6 +79,20 @@ async function toggleArah(){
 async function sambung(){
   try{
     const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE]});
+    dev.addEventListener('gattserverdisconnected',async()=>{
+document.getElementById('bt').textContent='BT reconnect...';
+document.getElementById('bt').style.background='#e67e22';
+for(let i=0;i<30;i++){
+try{
+const srv2=await (await dev.gatt.connect()).getPrimaryService(SERVICE);
+alat=await srv2.getCharacteristic(CHAR);
+document.getElementById('bt').textContent='BT ✓';
+document.getElementById('bt').style.background='#2ecc71';
+terakhir='';return;
+}catch(e){await new Promise(r=>setTimeout(r,2000));}
+}
+document.getElementById('bt').textContent='BT putus';
+});
     const srv=await (await dev.gatt.connect()).getPrimaryService(SERVICE);
     alat=await srv.getCharacteristic(CHAR);
     document.getElementById('bt').textContent='BT ✓';
