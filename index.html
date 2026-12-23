@@ -56,11 +56,19 @@ navigator.geolocation.watchPosition(p=>{
 },e=>{document.getElementById('jalan').textContent='GPS gagal: '+e.message;},
 {enableHighAccuracy:true,maximumAge:1000,timeout:20000});
 
+let anim=false;
 function putar(){
+ if(anim)return; anim=true;
+ requestAnimationFrame(function langkah(){
+  let d=((heading-tampil+540)%360)-180;
+  if(Math.abs(d)<1){anim=false;return;}
+  let f=Math.abs(d)>25?0.3:0.18;
+  tampil=(tampil+d*f+360)%360;
   const c=document.getElementById('cone');
-  let d=((heading-tampil+540)%360)-180; if(Math.abs(d)<02)return; tampil=(tampil+d*0.15+360)%360;
   if(ikutArah){map.setBearing(tampil);if(c)c.style.transform='rotate(0deg)';}
   else{map.setBearing(0);if(c)c.style.transform='rotate('+tampil+'deg)';}
+  requestAnimationFrame(langkah);
+ });
 }
   window.addEventListener('deviceorientationabsolute',e=>{
  if(e.alpha!=null){heading=(360-e.alpha)%360; putar();}
