@@ -40,7 +40,7 @@ button{padding:12px 14px;border:0;border-radius:10px;background:#2ecc71;color:#f
 const SERVICE='12345678-1234-1234-1234-1234567890ab';
 const CHAR='12345678-1234-1234-1234-1234567890ac';
 let alat=null, langkah=[], posisi=null, idx=0;
-let heading=0, ikutArah=true, pertama=true;
+let heading=0, tampil=0, ikutArah=true, pertama=true;
 const map=L.map('map',{rotate:true,touchRotate:true}).setView([-7.25,112.75],13);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
 let garis=null, saya=null;
@@ -58,6 +58,7 @@ navigator.geolocation.watchPosition(p=>{
 
 function putar(){
   const c=document.getElementById('cone');
+  let d=((heading-tampil+540)%360)-180; if(Math.abs(d)<5)return; tampil=heading;
   if(ikutArah){map.setBearing(heading);if(c)c.style.transform='rotate(0deg)';}
   else{map.setBearing(0);if(c)c.style.transform='rotate('+heading+'deg)';}
 }
