@@ -41,7 +41,7 @@ const SERVICE='12345678-1234-1234-1234-1234567890ab';
 const CHAR='12345678-1234-1234-1234-1234567890ac';
 let alat=null, langkah=[], posisi=null, idx=0;
 let heading=0, tampil=0, ikutArah=true, pertama=true;
-const map=L.map('map',{rotate:true,touchRotate:true}).setView([-7.25,112.75],13);
+const map=L.map('map',{rotate:true,rotateControl:false}).setView([-7.25,112.75],13);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
 let garis=null, saya=null;
 
@@ -62,6 +62,12 @@ function putar(){
   if(ikutArah){map.setBearing(tampil);if(c)c.style.transform='rotate(0deg)';}
   else{map.setBearing(0);if(c)c.style.transform='rotate('+tampil+'deg)';}
 }
+  window.addEventListener('deviceorientationabsolute',e=>{
+ if(e.alpha!=null){heading=(360-e.alpha)%360; putar();}
+},true);
+window.addEventListener('deviceorientation',e=>{
+ if(e.webkitCompassHeading!=null){heading=e.webkitCompassHeading; putar();}
+},true);
 async function toggleArah(){
   if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
     try{await DeviceOrientationEvent.requestPermission();}catch(e){}
@@ -71,7 +77,6 @@ async function toggleArah(){
   putar();
   if(posisi)map.setView(posisi,17);
 }
-
 async function sambung(){
   try{
     const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE]});
