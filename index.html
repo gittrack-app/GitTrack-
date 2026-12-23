@@ -58,7 +58,7 @@ navigator.geolocation.watchPosition(p=>{
 
 function putar(){
   const c=document.getElementById('cone');
-  let d=((heading-tampil+540)%360)-180; if(Math.abs(d)<0.5)return; tampil=(tampil+d*0.8+360)%360;
+  let d=((heading-tampil+540)%360)-180; if(Math.abs(d)<02)return; tampil=(tampil+d*0.15+360)%360;
   if(ikutArah){map.setBearing(tampil);if(c)c.style.transform='rotate(0deg)';}
   else{map.setBearing(0);if(c)c.style.transform='rotate('+tampil+'deg)';}
 }
