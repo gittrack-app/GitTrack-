@@ -31,7 +31,7 @@ button{padding:12px 14px;border:0;border-radius:10px;background:#2ecc71;color:#f
 <div id="map" style="margin-top:12px"></div>
 <button id="arah" onclick="toggleArah()">🧭</button><button onclick="if(posisi)map.setView(posisi,17)" style="position:fixed;left:10px;top:calc(52vh + 110px);z-index:1000;border-radius:24px">▶ Mulai</button>
 <div id="info">
-  <div id="panah">↑</div>
+ <div id="speed" style="font-size:30px;font-weight:bold">0 km/jam</div> <div id="panah">↑</div>
   <div id="jarak">-- m</div><div id="eta" style="font-size:24px">--</div>
   <div id="jalan">Cari tujuan dulu ya</div>
 </div>
@@ -46,7 +46,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo
 let garis=null, saya=null;
 
 navigator.geolocation.watchPosition(p=>{
-  posisi=[p.coords.latitude,p.coords.longitude];
+  posisi=[p.coords.latitude,p.coords.longitude];document.getElementById('speed').textContent=Math.round((p.coords.speed||0)*3.6)+' km/jam';
   if(!saya){
     saya=L.marker(posisi,{icon:L.divIcon({className:'',html:'<div id="cone">▲</div>',iconSize:[40,40],iconAnchor:[20,20]})}).addTo(map);
   }else saya.setLatLng(posisi);
