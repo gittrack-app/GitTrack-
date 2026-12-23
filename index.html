@@ -47,6 +47,7 @@ let garis=null, saya=null;
 
 navigator.geolocation.watchPosition(p=>{
   posisi=[p.coords.latitude,p.coords.longitude];document.getElementById('speed').textContent=Math.round((p.coords.speed||0)*3.6)+' km/jam';
+  kecepatan=Math.round((p.coords.speed||0)*3.6);
   if(!saya){
     saya=L.marker(posisi,{icon:L.divIcon({className:'',html:'<div id="cone">▲</div>',iconSize:[40,40],iconAnchor:[20,20]})}).addTo(map);
   }else saya.setLatLng(posisi);
@@ -186,13 +187,14 @@ while(idx<langkah.length-1){
   kirim(arah,d,s.name,mnt);
 }
 
-let terakhir='';
+let terakhir='',kecepatan=0;
 async function kirim(arah,d,jalan,mnt){
   if(!alat) return;
   const kode={left:'KIRI',right:'KANAN',straight:'LURUS',
     'slight left':'KIRI','slight right':'KANAN',
     'sharp left':'KIRI','sharp right':'KANAN',uturn:'PUTAR'}[arah]||'LURUS';
-  const pesan=({KIRI:'LEFT',KANAN:'RIGHT',PUTAR:'UTURN',LURUS:'STRAIGHT'}[kode])+'|'+(d>=1000?(d/1000).toFixed(1)+' km':d+' m')+'|'+(jalan||'Lurus terus')+'|'+mnt+' mnt';
+  const skrg=new Date();
+const jam=String(skrg.getHours()).padStart(2,'0')+'.'+String(skrg.getMinutes()).padStart(2,'0');const pesan=jam+'|'+({KIRI:'LEFT',KANAN:'RIGHT',PUTAR:'UTURN',LURUS:'STRAIGHT'}[kode])+'|'+(d>=1000?(d/1000).toFixed(1)+' km':d+' m')+'|'+(jalan||'Lurus terus')+'|'+mnt+' mnt';
   if(pesan===terakhir) return;
   terakhir=pesan;
   try{ await alat.writeValue(new TextEncoder().encode(pesan)); }catch(e){}
