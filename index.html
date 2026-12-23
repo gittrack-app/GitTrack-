@@ -62,12 +62,6 @@ function putar(){
   if(ikutArah){map.setBearing(tampil);if(c)c.style.transform='rotate(0deg)';}
   else{map.setBearing(0);if(c)c.style.transform='rotate('+tampil+'deg)';}
 }
-window.addEventListener('deviceorientationabsolute',e=>{
-  if(e.alpha!=null){heading=(360-e.alpha)%360;putar();}
-},true);
-window.addEventListener('deviceorientation',e=>{
-  if(e.webkitCompassHeading!=null){heading=e.webkitCompassHeading;putar();}
-},true);
 async function toggleArah(){
   if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
     try{await DeviceOrientationEvent.requestPermission();}catch(e){}
