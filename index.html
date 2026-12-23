@@ -62,7 +62,7 @@ function putar(){
  requestAnimationFrame(function langkah(){
   let d=((heading-tampil+540)%360)-180;
   if(Math.abs(d)<1){anim=false;return;}
-  let f=Math.abs(d)>25?0.3:0.18;
+  let f=Math.abs(d)>25?0.25:0.7;
   tampil=(tampil+d*f+360)%360;
   const c=document.getElementById('cone');
   if(ikutArah){map.setBearing(tampil);if(c)c.style.transform='rotate(0deg)';}
